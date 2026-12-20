@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Code Breaker</title>
+    <meta name="description" content="The best next guess for Mastermind-style code-breaking games: Bulls and Cows, color pegs or any digits, with or without repeats." />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <h1>Code Breaker</h1>
+        <div class="ps-header__tools">
+          <ps-help>
+            <h2>How to play code-breaking games</h2>
+            <p>You know these games as Mastermind, Bulls and Cows, Bagels and more. They all come down to the same thing: cracking a secret code from the clues each guess earns.</p>
+            <h3>The setup</h3>
+            <p>One player, the <b>code maker</b>, secretly picks a short code: a row of digits, colors or letters. The other, the <b>code breaker</b>, tries to work it out. First the players agree on the rules: how long the code is, which symbols it can use, and whether a symbol can repeat.</p>
+            <h3>How a turn works</h3>
+            <ol>
+              <li>The code breaker guesses a whole code.</li>
+              <li>The code maker scores the guess: how many symbols are right and in the right place, and how many are right but in the wrong place.</li>
+              <li>The score never says which symbols those are, only how many.</li>
+            </ol>
+            <p>Each game has its own way of giving the score. With digits, the right-place ones are often called <b>bulls</b> and the wrong-place ones <b>cows</b>. With colored pegs, a red or black pin marks each right-place peg and a white pin each wrong-place one. Some games give only one of the two numbers.</p>
+            <h3>The goal</h3>
+            <p>Crack the code in as few guesses as you can. Players often take turns as code maker and compare how many guesses each needed.</p>
+            <h3>Tips</h3>
+            <ul>
+              <li>Make each guess one that could still be the answer, given every score so far.</li>
+              <li>Early on, try guesses with many different symbols. They tell you more than ones full of repeats.</li>
+              <li>A guess that scores nothing is good news: none of its symbols are in the code.</li>
+            </ul>
+          </ps-help>
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+      <div class="ps-container ps-panes">
+        <div class="ps-pane">
+          <div class="ps-segmented ps-segmented--block tabs" role="tablist" aria-label="Code Breaker">
+            <button type="button" role="tab" id="tab-setup" data-tab="setup" aria-controls="setup">Setup</button>
+            <button type="button" role="tab" id="tab-solver" data-tab="solver" aria-controls="solver">Solver</button>
+          </div>
+
+          <section id="setup" class="setup" role="tabpanel" aria-labelledby="tab-setup">
+            <p class="ps-lead">First, tell it how your game works.</p>
+            <div class="ps-field ps-field--inline">
+              <span class="ps-field__label" id="length-label">Code length</span>
+              <div class="ps-stepper" role="group" aria-labelledby="length-label">
+                <button type="button" id="shorter" aria-label="Shorter">−</button>
+                <output id="length">4</output>
+                <button type="button" id="longer" aria-label="Longer">+</button>
+              </div>
+            </div>
+            <div class="ps-field ps-field--inline">
+              <span class="ps-field__label">Each digit</span>
+              <span class="range">
+                <label>from <select id="low" aria-label="Lowest digit"><option value="0">0</option><option value="1">1</option></select></label>
+                <label>to <select id="high" aria-label="Highest digit"></select></label>
+              </span>
+            </div>
+            <div class="ps-options">
+              <label>Secret code may have repeats <span class="ps-switch"><input type="checkbox" id="secret-repeats" /></span></label>
+              <label>Guesses may have repeats <span class="ps-switch"><input type="checkbox" id="guess-repeats" /></span></label>
+            </div>
+            <label class="ps-field feedback-field">
+              <span class="ps-field__label">Feedback after each guess</span>
+              <select id="feedback">
+                <option value="both">Bulls and cows</option>
+                <option value="bulls">Just bulls</option>
+                <option value="cows">Just cows</option>
+              </select>
+              <span class="ps-hint" id="feedback-hint"></span>
+            </label>
+            <p class="possible" id="possible"></p>
+            <p class="ps-notice ps-notice--danger" id="problem" hidden></p>
+            <p class="ps-notice cleared" id="cleared" hidden>
+              <span id="cleared-text"></span>
+              <button type="button" class="ps-btn--link" id="restore">Bring them back</button>
+            </p>
+            <button type="button" class="ps-btn--primary ps-btn--block" id="start">Start breaking</button>
+          </section>
+
+          <section id="solver" class="solver" role="tabpanel" aria-labelledby="tab-solver" hidden>
+            <p class="summary"><span id="summary"></span> <button type="button" class="ps-btn--link" id="change">Change</button></p>
+            <div class="rows-head" aria-hidden="true">
+              <span>Your guesses</span>
+              <span>Helper's pick</span>
+            </div>
+            <ol class="rows" id="rows"></ol>
+            <p class="ps-hint empty" id="empty">No guesses yet. Use the helper's pick, or add your own.</p>
+            <div class="row-tools">
+              <button type="button" id="add">Add my own guess</button>
+              <button type="button" id="new-game">New game</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="ps-pane ps-pane--sticky">
+          <section class="ps-panel ps-panel--advice next" id="next" aria-live="polite" hidden>
+            <span class="ps-label next-label">Best next guess</span>
+            <p class="ps-answer" id="answer"></p>
+            <p class="why" id="why"></p>
+            <div class="actions" id="actions">
+              <button type="button" class="ps-btn--primary" id="use">Use this guess</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/plugins/utils/playset-utils.js"></script>
+    <script src="solver.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "code-breaker",
+  "private": true,
+  "description": "The best next guess for Mastermind-style code-breaking games: Bulls and Cows, color pegs or any digits, with or without repeats.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "playset": "^1.1.0"
+  }
+}
