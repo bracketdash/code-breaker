@@ -111,6 +111,16 @@ check("just bulls needs only bulls", CB.clueReady(clue("1122", 2, null), { ...MM
   const cowsOnly = { ...BC, feedback: "cows" };
   check("a guess that didn't win can't be the secret, even with no cows to tell",
     !CB.candidates(cowsOnly, [clue("0251", null, 0)]).codes.some((c) => CB.format(c) === "0251"));
+  // Long just-cows games leave few codes among 100 million; the search has to find them all the same.
+  const long = CB.normalizeConfig({ length: 8, low: 0, high: 9, feedback: "cows" });
+  const cowClues = (text) => text.split(" ").map((x) => clue(x.slice(0, 8), null, Number(x[9])));
+  const rare = CB.analyze({ ...long, secretRepeats: false }, cowClues("45173902:4 69237609:2 20219452:5 47009676:2 58436201:5 85207941:6 13462789:6 68740373:3"));
+  check("a long just-cows game still finds the codes that fit", rare.exact && rare.count === 11 && rare.codes.some((c) => CB.format(c) === "48293105"), rare.count);
+  const few = CB.analyze(long, cowClues("36087492:3 10942367:4 77959354:2 43158270:3 45870001:5 62622588:3 04247990:5 00288668:3"));
+  check("and with repeats, in reasonable time and memory", few.exact && few.count === 25 && few.best.length === 8, few.count);
+  // Stopped early with nothing from the random dives: the codes met on the way still come back.
+  const cut = [1000, 6000, 6500, 8000].map((maxNodes) => CB.candidates(long, cowClues("36087492:3 10942367:4 77959354:2 43158270:3 45870001:5 62622588:3 04247990:5 00288668:3"), { maxNodes, rng: Random.seeded(1) }));
+  check("a count above 0 always comes with codes", cut.every((r) => !r.count === !r.codes.length), cut.map((r) => [r.count, r.codes.length, r.exact]));
   const none = CB.analyze(MM, [clue("1111", 4, 0), clue("1111", 0, 0)]);
   eq("nothing fits, nothing suggested", [none.count, none.best], [0, null]);
   const mid = CB.analyze(MM, [clue("1122", 0, 1)]);

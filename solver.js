@@ -172,10 +172,12 @@
     // For each clue: how many of each digit the guess holds, and the target counts.
     const C = clues.map((c) => {
       const counts = new Int32Array(10);
-      c.code.forEach((d) => { counts[d]++; });
+      // before[pos]: how many of each digit the guess holds in the places before pos.
+      const before = [counts.slice()];
+      c.code.forEach((d) => { counts[d]++; before.push(counts.slice()); });
       // A win (all bulls) pins the code down in any mode, so check its bulls even in a just-cows game.
       const win = c.bulls === n;
-      return { code: c.code, counts, win, bulls: c.bulls, cows: c.cows, useBulls: mode !== "cows" || win, total: mode === "both" && !win ? c.bulls + c.cows : null };
+      return { code: c.code, counts, before, win, bulls: c.bulls, cows: c.cows, useBulls: mode !== "cows" || win, total: mode === "both" && !win ? c.bulls + c.cows : null };
     });
     const code = new Array(n).fill(0);
     const bulls = new Int32Array(C.length), common = new Int32Array(C.length);
@@ -194,7 +196,16 @@
         if (c.total !== null) {
           if (common[j] > c.total || common[j] + rest < c.total) return false;
         } else if (mode === "cows" && !c.win) {
-          if (common[j] + rest < c.cows) return false;
+          // With just cows there's no total to aim at, so bound the cows the finished code can have:
+          // each place left adds one at most, or takes one off by turning a counted digit into a bull.
+          const now = common[j] - bulls[j];
+          if (now + rest < c.cows) return false;
+          if (now > c.cows) {
+            let turn = 0;
+            const before = c.before[n - rest];
+            for (let d = low; d <= high; d++) turn += Math.max(0, Math.min(seen[j][d], c.counts[d]) - before[d]);
+            if (now - turn > c.cows) return false;
+          }
         }
       }
       return true;
@@ -268,6 +279,8 @@
         return false;
       })(0);
     }
+    // If every dive missed, fall back on what the search met before it stopped, so codes is only empty when count is 0.
+    if (!found.size) return { codes: kept, count, exact: false };
     return { codes: [...found.values()], count: Math.max(count, found.size), exact: false };
   }
 

@@ -13,7 +13,7 @@ A helper for any guess-the-secret-code game: Mastermind-style color pegs, Bulls 
 5. Beside each guess is the helper's pick for that turn, so you can see how your game went compared with its advice. A ✓ means you took it. Each row also says how many codes still fit after it.
 6. If no code fits your answers, it says which guess to check.
 
-Changing the setup starts a new game. **Bring them back** restores your guesses until you change something else. The game is saved in your browser.
+Changing the setup starts a new game. **Bring them back** restores them, and the setup they were for, until you go to the **Solver** tab. The game is saved in your browser.
 
 ## How the suggestions work
 

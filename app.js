@@ -112,7 +112,7 @@
     if (cleared) el.clearedText.textContent = `Changing the setup cleared your ${cleared.rows.length === 1 ? "guess" : `${cleared.rows.length} guesses`}.`;
   }
 
-  /** A new setup starts a fresh game; the old guesses can be brought back until the next change. */
+  /** A new setup starts a fresh game; the old guesses can be brought back until the Solver tab opens. */
   function changeConfig(next) {
     const before = config;
     config = CB.normalizeConfig(next);
@@ -257,15 +257,17 @@
 
       // What the helper would have picked before this guess.
       const before = cached(i);
+      let took = false;
       const pickCode = li.querySelector(".pick-code"), pickNote = li.querySelector(".pick-note");
       if (!before) { pickCode.innerHTML = '<span class="thinking">…</span>'; pickNote.textContent = ""; }
       else if (!before.best) { pickCode.textContent = "—"; pickNote.textContent = "nothing fits"; }
       else {
         pickCode.innerHTML = codeHtml(before.best);
         const same = CB.format(before.best) === row.code;
+        took = same;
         pickNote.textContent = same ? "✓ you took it" : before.exact ? `of ${before.count.toLocaleString("en")} left` : `of ${before.count.toLocaleString("en")}+ left`;
-        li.classList.toggle("took-pick", same);
       }
+      li.classList.toggle("took-pick", took);
       li.querySelector(".remove").setAttribute("aria-label", `Remove guess ${i + 1}`);
     });
     return { stuckAt, wonAt };
