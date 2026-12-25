@@ -1,4 +1,4 @@
-/* Code Breaker: the rules and the solver, shared by the page and the tests.
+/* Code Breaker Helper: the rules and the solver, shared by the page and the tests.
  *
  * A game is set up by a config:
  *

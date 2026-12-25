@@ -1,4 +1,4 @@
-# Code Breaker
+# Code Breaker Helper
 
 A helper for any guess-the-secret-code game: Mastermind-style color pegs, Bulls and Cows, Bagels (Pico Fermi) and the like.
 

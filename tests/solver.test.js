@@ -1,4 +1,4 @@
-// Code Breaker solver checks. Run with: npm test, or node tests/solver.test.js   (GAMES=n for more games per setup)
+// Code Breaker Helper solver checks. Run with: npm test, or node tests/solver.test.js   (GAMES=n for more games per setup)
 "use strict";
 const CB = require("../solver.js");
 const Codes = require("playset/utils").codes;

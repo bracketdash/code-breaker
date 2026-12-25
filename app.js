@@ -1,4 +1,4 @@
-/* Code Breaker: the page. The rules and the solver live in solver.js. */
+/* Code Breaker Helper: the page. The rules and the solver live in solver.js. */
 (() => {
   "use strict";
   const CB = window.CodeBreaker;
